@@ -1,6 +1,9 @@
 """2D1Final_rev.py: revised version of 2D1Final.py for the CiCP revision.
 Changes: normalized Gaussian weights (Reviewer comment 4); left/bottom edge terms
 V2(0,y)=0, V1(x,0)=0 (comment 3); U2 integrates u_x along x; checkpoint/resume and a MAX_HOURS time guard (default 22 h); curl term of the 2nd sample now differentiated w.r.t. x2/y2 (was x1/y1, which made it zero).
+Both mini-batches share the same (x,y) points and use independent (xi,tau) samples, so the products of the
+two estimates give the pointwise squares in the right, top and curl-free terms of the paper.
+Cosine learning-rate decay 1e-3 -> 1e-5 over the 1000 epochs instead of ReduceLROnPlateau(patience=5).
 """
 #2D example
 import os
@@ -96,8 +99,8 @@ class StochasticMeshgridDataset(IterableDataset):
             indices_z1 = torch.randint(0, len(self.z), (self.batch_size,)).to('cuda')
             indices_w1 = torch.randint(0, len(self.w), (self.batch_size,)).to('cuda')
             
-            indices_x2 = torch.randint(0, len(self.x), (self.batch_size,)).to('cuda')
-            indices_y2 = torch.randint(0, len(self.y), (self.batch_size,)).to('cuda')
+            indices_x2 = indices_x1
+            indices_y2 = indices_y1
             indices_z2 = torch.randint(0, len(self.z), (self.batch_size,)).to('cuda')
             indices_w2 = torch.randint(0, len(self.w), (self.batch_size,)).to('cuda')
             
@@ -241,7 +244,7 @@ def train_pinn_updated_minibatch(load_pretrained=False, pretrained_path="model_p
         print("Loaded pretrained model parameters.")
 
     optimizer = optim.Adam(model.parameters(), lr=0.001)
-    scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.1, patience=5)
+    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=1000, eta_min=1e-5)
 
     epochs = 1000
     loss_history = []
@@ -314,7 +317,7 @@ def train_pinn_updated_minibatch(load_pretrained=False, pretrained_path="model_p
         epoch_termc = epoch_termc / max_batches
 
         # Step the scheduler
-        scheduler.step(epoch_loss)
+        scheduler.step()
 
         # Append to history
         loss_history.append(epoch_loss)

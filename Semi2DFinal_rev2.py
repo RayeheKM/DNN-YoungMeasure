@@ -2,6 +2,8 @@
 Changes: normalized Gaussian weights (Reviewer comment 4); left/bottom edge terms
 V2(0,y)=0, V1(x,0)=0 (comment 3); U2 integrates u_x along x; checkpoint/resume and a MAX_HOURS time guard (default 22 h); curl term of the 2nd sample now differentiated w.r.t. x2/y2 (was x1/y1, which made it zero).
 rev2: cosine learning-rate decay 1e-3 -> 1e-5 over the 1000 epochs instead of ReduceLROnPlateau(patience=5).
+Both mini-batches share the same (x,y) points and use independent (xi,tau) samples, so the products of the
+two estimates give the pointwise squares in the right, top and curl-free terms of the paper.
 """
 #2D example
 import os
@@ -97,8 +99,8 @@ class StochasticMeshgridDataset(IterableDataset):
             indices_z1 = torch.randint(0, len(self.z), (self.batch_size,)).to('cuda')
             indices_w1 = torch.randint(0, len(self.w), (self.batch_size,)).to('cuda')
             
-            indices_x2 = torch.randint(0, len(self.x), (self.batch_size,)).to('cuda')
-            indices_y2 = torch.randint(0, len(self.y), (self.batch_size,)).to('cuda')
+            indices_x2 = indices_x1
+            indices_y2 = indices_y1
             indices_z2 = torch.randint(0, len(self.z), (self.batch_size,)).to('cuda')
             indices_w2 = torch.randint(0, len(self.w), (self.batch_size,)).to('cuda')
             

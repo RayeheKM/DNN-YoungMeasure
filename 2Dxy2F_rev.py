@@ -1,6 +1,8 @@
 """2Dxy2F_rev.py: revised version of 2Dxy2F.py for the CiCP revision.
 Changes: normalized Gaussian weights (Reviewer comment 4); left/bottom edge terms
 V2(0,y)=0, V1(x,0)=0 (comment 3); U2 integrates u_x along x; checkpoint/resume and a MAX_HOURS time guard (default 22 h).
+Both mini-batches share the same (x,y) points and use independent (xi,tau) samples, so the products of the
+two estimates give the pointwise squares in the right, top and curl-free terms of the paper.
 """
 #2D example
 import os
@@ -96,8 +98,8 @@ class StochasticMeshgridDataset(IterableDataset):
             indices_z1 = torch.randint(0, len(self.z), (self.batch_size,)).to('cuda')
             indices_w1 = torch.randint(0, len(self.w), (self.batch_size,)).to('cuda')
             
-            indices_x2 = torch.randint(0, len(self.x), (self.batch_size,)).to('cuda')
-            indices_y2 = torch.randint(0, len(self.y), (self.batch_size,)).to('cuda')
+            indices_x2 = indices_x1
+            indices_y2 = indices_y1
             indices_z2 = torch.randint(0, len(self.z), (self.batch_size,)).to('cuda')
             indices_w2 = torch.randint(0, len(self.w), (self.batch_size,)).to('cuda')
             
