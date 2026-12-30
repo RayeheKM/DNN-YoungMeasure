@@ -4,7 +4,7 @@ Code and data for
 
 > R. Karimi Mahabadi, J. Lu, H. Salahshoor, *Approximating Young Measures With Deep Neural Networks* (accepted in Communications in Computational Physics).
 
-Each Young measure is represented as the push-forward of a standard Gaussian, $\nu_x = (\nabla_\xi F(x,\cdot))_\#\gamma$, where $F$ is a ResNet (4 residual blocks, width 25, GELU). The network is trained by minimizing the relaxed energy, with penalties for the boundary conditions and the curl-free condition.
+Each Young measure is represented as the push-forward of a standard Gaussian, $\nu_x = (\nabla_\xi F(x,\cdot))_{\sharp}\gamma$, where $F$ is a ResNet (4 residual blocks, width 25, GELU). The network is trained by minimizing the relaxed energy, with penalties for the boundary conditions and the curl-free condition.
 
 ## Requirements
 
